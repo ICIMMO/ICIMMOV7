@@ -28,7 +28,7 @@ export function configuration() {
     boards: envIds('CONCLUDIS_BOARDS', '12,4'),
     companies: envIds('CONCLUDIS_COMPANY_IDS', '2203'),
     usergroups: envIds('CONCLUDIS_USERGROUP_IDS', '1300'),
-    authMode: envString('CONCLUDIS_AUTH_MODE', 'json'),
+    authMode: envString('CONCLUDIS_AUTH_MODE', 'auto'),
     authUsernameField: envString('CONCLUDIS_AUTH_USERNAME_FIELD', 'username'),
     authPasswordField: envString('CONCLUDIS_AUTH_PASSWORD_FIELD', 'password'),
     projectIdParam: envString('CONCLUDIS_PROJECT_ID_PARAM', 'id'),
@@ -50,11 +50,56 @@ async function requestJson(url, options = {}) {
   catch { throw new Error(`Concludis lieferte kein gültiges JSON (${url.pathname}).`); }
 }
 
+/**
+ * Read tokens from several common API response envelopes. Never log token values.
+ * The exact tenant-specific Concludis token response was not available at build time.
+ */
 export function extractBearer(response) {
-  const v = response?.token ?? response?.access_token ?? response?.accessToken ?? response?.bearer_token ?? response?.data?.token;
-  if (typeof v === 'string') return v;
-  if (v && typeof v === 'object') return v.access_token || v.accessToken || v.value || v.token || null;
-  return null;
+  const tokenKeys = ['access_token','accessToken','bearer_token','bearerToken',
+    'auth_token','authToken','api_token','apiToken','jwt','token','value','bearer','authorization','access'];
+  const envelopeKeys = ['data','result','response','auth','authentication',
+    'authorization','credentials','payload','session','token_data','tokenData','tokens'];
+  function valueAsToken(value) {
+    if (typeof value !== 'string') return null;
+    const candidate = value.trim().replace(/^Bearer\s+/i,'').trim();
+    // Avoid mistaking a human-readable error message for a token.
+    return candidate.length >= 6 && !/\s/.test(candidate) ? candidate : null;
+  }
+  function scan(value, depth = 0, tokenPosition = false) {
+    if (depth > 7 || value == null) return null;
+    if (typeof value === 'string') return tokenPosition ? valueAsToken(value) : null;
+    if (typeof value !== 'object') return null;
+    if (Array.isArray(value)) {
+      for (const entry of value.slice(0, 10)) {
+        const token = scan(entry, depth + 1);
+        if (token) return token;
+      }
+      return null;
+    }
+    for (const key of tokenKeys) {
+      if (!Object.hasOwn(value, key)) continue;
+      const token = scan(value[key], depth + 1, true);
+      if (token) return token;
+    }
+    for (const key of envelopeKeys) {
+      if (!Object.hasOwn(value, key)) continue;
+      const token = scan(value[key], depth + 1, false);
+      if (token) return token;
+    }
+    return null;
+  }
+  if (typeof response === 'string') return valueAsToken(response);
+  return scan(response);
+}
+
+/** Only JSON property *names* and types, never any response values/secrets. */
+function authResponseShape(value) {
+  if (typeof value === 'string') return 'JSON-Zeichenfolge';
+  if (Array.isArray(value)) return 'JSON-Liste';
+  if (!value || typeof value !== 'object') return `JSON-${typeof value}`;
+  const keys = Object.keys(value).filter(k => /^[a-z][a-z0-9_]{0,39}$/i.test(k)).slice(0, 12);
+  const fields = keys.map(k => `${k}:${Array.isArray(value[k]) ? 'Liste' : typeof value[k]}`).join(', ');
+  return `Felder ${fields || '(keine erkennbaren)'}`;
 }
 
 async function authenticate(cfg) {
@@ -62,21 +107,37 @@ async function authenticate(cfg) {
   if (!cfg.username || !cfg.password) throw new Error('CONCLUDIS_USERNAME und CONCLUDIS_PASSWORD sind für den Server-Sync erforderlich.');
   const url = new URL(`${cfg.base}/${cfg.locale}/auth/token`);
   const creds = { [cfg.authUsernameField || 'username']: cfg.username, [cfg.authPasswordField || 'password']: cfg.password };
-  const mode = cfg.authMode;
-  const options = { method: 'POST', headers: { Accept: 'application/json' } };
-  if (mode === 'form') {
-    options.headers['Content-Type'] = 'application/x-www-form-urlencoded';
-    options.body = new URLSearchParams(creds).toString();
-  } else if (mode === 'basic') {
-    options.headers.Authorization = `Basic ${Buffer.from(`${cfg.username}:${cfg.password}`).toString('base64')}`;
-  } else if (mode === 'json') {
-    options.headers['Content-Type'] = 'application/json';
-    options.body = JSON.stringify(creds);
-  } else throw new Error('CONCLUDIS_AUTH_MODE muss json, form oder basic sein.');
-  const payload = await requestJson(url, options);
-  const token = extractBearer(payload);
-  if (!token) throw new Error('POST /auth/token enthält kein erkanntes Token. Token-Feld anhand der API-Doku prüfen.');
-  return token;
+  const mode = cfg.authMode || 'auto';
+  if (!['auto','json','form','basic'].includes(mode)) throw new Error('CONCLUDIS_AUTH_MODE muss auto, json, form oder basic sein.');
+  const modes = mode === 'auto' ? ['json','form','basic'] : [mode];
+  const diagnostics = [];
+  for (const attempt of modes) {
+    const options = { method: 'POST', headers: { Accept: 'application/json' } };
+    if (attempt === 'form') {
+      options.headers['Content-Type'] = 'application/x-www-form-urlencoded';
+      options.body = new URLSearchParams(creds).toString();
+    } else if (attempt === 'basic') {
+      options.headers.Authorization = `Basic ${Buffer.from(`${cfg.username}:${cfg.password}`).toString('base64')}`;
+    } else {
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(creds);
+    }
+    let payload;
+    try { payload = await requestJson(url, options); }
+    catch (e) {
+      // Alternative encodings can be accepted by different Concludis installations.
+      if (e instanceof HttpError && [400, 401, 403, 415, 422].includes(e.status)) {
+        diagnostics.push(`${attempt}: HTTP ${e.status}`);
+        continue;
+      }
+      throw e;
+    }
+    const token = extractBearer(payload);
+    if (token) return token;
+    diagnostics.push(`${attempt}: ${authResponseShape(payload)}`);
+  }
+  throw new Error(`POST /auth/token: kein nutzbarer Token gefunden (${diagnostics.join(' | ')}). `+
+    'Bitte nur diese Feldnamen-/Statusdiagnose weitergeben, niemals die Tokenwerte oder Zugangsdaten.');
 }
 
 function authHeaders(token) { return { Authorization: `Bearer ${token}`, Accept: 'application/json' }; }
