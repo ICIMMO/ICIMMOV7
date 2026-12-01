@@ -63,3 +63,16 @@ Build settings:
 ## Hinweis
 
 Die Seiten `Impressum`, `Datenschutz` und `Barrierefreiheit` sind weiterhin Platzhalter und sollten rechtlich final geprüft werden.
+
+## Automatische Stellenanzeigen via Concludis API 2.0
+
+Die bisher zwei manuell eingetragenen Stellen in `/karriere/` wurden entfernt. Stattdessen enthält das Projekt eine vollständig serverseitig betriebene Concludis-Synchronisierung. Sie erzeugt Stellenliste und Stellen-Detailseiten automatisch im bestehenden IC-Design. Für den WISAG-Server sind Zugangsdaten im geschützten Server-Environment und ein 15-Minuten-Cronjob erforderlich.
+
+**Einrichtungsanleitung:** [`docs/08-concludis-anbindung.md`](docs/08-concludis-anbindung.md) · **Test:** `npm run test:concludis` · **Sync:** `npm run concludis:sync`.
+
+Vor dem ersten erfolgreichen Sync bleibt der Stellenlistenbereich bewusst leer. Keine API-Zugangsdaten oder vorgetäuschten Live-Jobdaten werden im ZIP mitgeliefert.
+
+
+## Concludis täglich auf Netlify (Prototyp)
+
+Siehe [`docs/09-netlify-taeglicher-sync.md`](docs/09-netlify-taeglicher-sync.md). Der Netlify-Build synchronisiert Stellenanzeigen automatisch; ein GitHub Actions Workflow startet täglich einen neuen Build. Die geheimen API-Zugangsdaten gehören ausschließlich in die Netlify-Umgebungsvariablen.

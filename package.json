@@ -1,11 +1,13 @@
 {
-  "name": "ic-netlify-starter",
+  "name": "ic-immobilien-website",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "start": "npx serve public",
-    "build": "echo 'Kein Build notwendig: Netlify veröffentlicht public/'",
-    "seo:audit": "python3 scripts/seo_audit.py"
+    "build": "echo \"Statische Website: public/. Concludis-Sync serverseitig separat per npm run concludis:sync\"",
+    "seo:audit": "python3 scripts/seo_audit.py",
+    "concludis:sync": "node scripts/sync-concludis.mjs",
+    "test:concludis": "node --test tests/concludis.test.mjs"
   },
   "devDependencies": {
     "serve": "latest"
