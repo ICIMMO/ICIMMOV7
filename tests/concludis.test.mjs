@@ -4,7 +4,7 @@ import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
 import { mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { isIcJob, safeMarkup, renderDetail, renderList, renderFilters, renderCareer, renderSitemap, publishJobs, collectJobs, configuration } from '../scripts/concludis-lib.mjs';
+import { isIcJob, safeMarkup, renderDetail, renderList, renderFilters, renderCareer, renderSitemap, publishJobs, collectJobs, configuration, extractBearer } from '../scripts/concludis-lib.mjs';
 
 const mkJob = (id = 432895, board = 4) => ({
   id, status: 'active', listed: true, title: 'Junior Business Analyst (m/w/d)',
@@ -118,5 +118,53 @@ test('Collector includes IC jobs on boards 12 and 4 and ignores inactive IC and 
     assert.ok(calls.filter(u=>u.pathname.endsWith('/projects')).every(u=>u.searchParams.get('ipp')==='100'));
     assert.equal(calls.filter(u=>u.pathname.endsWith('/projects/project')).length,2);
     assert.ok(calls.filter(u=>u.pathname.endsWith('/projects/project')).every(u=>u.searchParams.getAll('show[]').length===2));
+  } finally {globalThis.fetch=savedFetch;}
+});
+
+
+test('Authentication token parser supports nested envelopes, bearer prefixes and legacy value',()=>{
+  assert.equal(extractBearer({data:{access_token:'NESTED_ACCESS_TOKEN'}}),'NESTED_ACCESS_TOKEN');
+  assert.equal(extractBearer({response:{token:{value:'LEGACY_TOKEN'}}}),'LEGACY_TOKEN');
+  assert.equal(extractBearer({authorization:'Bearer HEADER_TOKEN'}),'HEADER_TOKEN');
+  assert.equal(extractBearer('ROOT_TOKEN'),'ROOT_TOKEN');
+  assert.equal(extractBearer({status:'error',message:'bad credentials'}),null);
+});
+
+test('Auto authentication tries form when JSON has no token and continues job fetching',async()=>{
+  const savedFetch=globalThis.fetch;
+  const job=mkJob(432895,4);
+  const attempts=[];
+  globalThis.fetch=async (input,opts={})=>{
+    const url=new URL(input);
+    if(url.pathname.endsWith('/auth/token')) {
+      attempts.push(opts.headers['Content-Type']||'basic');
+      const body=opts.headers['Content-Type']==='application/json' ? {status:'not valid here'} : {result:{access_token:'FORM_TOKEN'}};
+      return {ok:true,json:async()=>body};
+    }
+    if(url.pathname.endsWith('/projects')) {
+      return {ok:true,json:async()=>({projects:url.searchParams.get('boards')==='4'?[job]:[], count:url.searchParams.get('boards')==='4'?1:0})};
+    }
+    if(url.pathname.endsWith('/projects/project')) return {ok:true,json:async()=>({project:job})};
+    throw new Error('Unexpected request');
+  };
+  try {
+    const c=configuration();c.authMode='auto';c.username='test';c.password='test';c.bearerToken=undefined;
+    const jobs=await collectJobs(c);
+    assert.deepEqual(jobs.map(j=>j.id),[432895]);
+    assert.deepEqual(attempts,['application/json','application/x-www-form-urlencoded']);
+  } finally {globalThis.fetch=savedFetch;}
+});
+
+test('Auth diagnostic never outputs user credentials or raw response values',async()=>{
+  const savedFetch=globalThis.fetch;
+  globalThis.fetch=async()=>({ok:true,json:async()=>({error:'SENSITIVE_TEST_TOKEN_XYZ',message:'private',status:'invalid'})});
+  try {
+    const c=configuration();c.authMode='auto';c.username='PRIVATE_USERNAME';c.password='PRIVATE_PASSWORD';c.bearerToken=undefined;
+    await assert.rejects(collectJobs(c), err=>{
+      assert.match(err.message,/POST \/auth\/token/);
+      assert.match(err.message,/Felder/);
+      assert.doesNotMatch(err.message,/SENSITIVE_TEST_TOKEN_XYZ|PRIVATE_USERNAME|PRIVATE_PASSWORD/);
+      return true;
+    });
   } finally {globalThis.fetch=savedFetch;}
 });
