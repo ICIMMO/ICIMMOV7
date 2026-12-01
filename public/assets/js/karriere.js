@@ -13,7 +13,8 @@
   function apply() {
     var shown = 0;
     items.forEach(function (item) {
-      var ok = (!state.ort || item.getAttribute('data-ort') === state.ort) &&
+      var orte = (item.getAttribute('data-orte') || item.getAttribute('data-ort') || '').split('|');
+      var ok = (!state.ort || orte.indexOf(state.ort) !== -1) &&
                (!state.feld || item.getAttribute('data-feld') === state.feld);
       item.hidden = !ok;
       if (ok) shown++;
