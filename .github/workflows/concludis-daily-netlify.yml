@@ -1,0 +1,29 @@
+# Täglich um 03:17 UTC einen Netlify-Produktionsbuild starten.
+# Bei jedem Build liest Netlify Concludis und generiert die Stellen neu.
+# Der Netlify-Build-Hook wird als GitHub Actions Secret gespeichert.
+name: Concludis – taeglicher Netlify-Build
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-hook:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Netlify-Build anstossen
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NETLIFY_BUILD_HOOK:-}" ]; then
+            echo 'Fehler: GitHub Actions Secret NETLIFY_BUILD_HOOK fehlt.' >&2
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --connect-timeout 10 --max-time 60 \
+            -X POST -d '{}' "$NETLIFY_BUILD_HOOK"
