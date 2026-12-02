@@ -712,3 +712,41 @@ html.ke-lock{overflow:hidden}
   .kr-jobs .kj-row,.kr-jobs .kj-go,.kr-jobs .kj-go::after{transition:none}
   .kr-jobs .kj-row:hover{transform:none}
 }
+
+/* =====================================================================
+   Update 12/2026 – Einstieg: Illustrationen statt Icons in den 4 Karten
+   (nutzt die Bildfläche .kb-art der Benefits, Farben über --c1 … --acc)
+   ===================================================================== */
+.ke-paths li{--c1:#06489A;--c2:#7FB2E5;--c3:#E3EDF8;--c4:#FFFFFF;--acc:#F2B544}
+.ke-paths .ke-art{flex:none;height:168px;min-height:0;margin:-14px -12px 24px;padding:16px}
+.ke-paths .ke-art svg{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);max-width:none}
+.ke-paths li h3{margin-top:0}
+
+/* kleine Hover-Animationen */
+.ke-lens{transition:transform .9s var(--ease)}
+.ke-paths li:hover .ke-lens{transform:translate(-22px,10px)}
+.ke-key{transform-box:view-box!important;transform-origin:190px 44px!important;transition:transform .8s var(--ease)}
+.ke-paths li:hover .ke-key{animation:keSwing 1.4s ease-in-out infinite}
+@keyframes keSwing{0%,100%{transform:rotate(0)}30%{transform:rotate(9deg)}70%{transform:rotate(-7deg)}}
+.ke-seal{transition:transform .6s var(--ease)}
+.ke-paths li:hover .ke-seal{transform:scale(1.15) rotate(-8deg)}
+.ke-hand{transform-box:view-box!important;transform-origin:120px 30px!important}
+.ke-paths li:hover .ke-hand{animation:kbSpin 1.6s linear infinite}
+.ke-bars rect{transform-origin:center bottom!important;transition:transform .6s var(--ease)}
+.ke-paths li:hover .ke-bars rect{transform:scaleY(1.25)}
+.ke-steam{opacity:.5;transition:opacity .4s}
+.ke-paths li:hover .ke-steam{opacity:1;animation:kbBob 1.2s ease-in-out infinite}
+.ke-path{stroke-dashoffset:0}
+.ke-paths li:hover .ke-path{animation:keDash 1.2s linear infinite}
+@keyframes keDash{to{stroke-dashoffset:-16}}
+.ke-cap{transition:transform .6s var(--ease)}
+.ke-paths li:hover .ke-cap{animation:keFloat 1.4s ease-in-out infinite}
+@keyframes keFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-4deg)}}
+
+@media(max-width:640px){
+  .ke-paths .ke-art{flex-basis:100%;height:150px;margin:-10px -8px 18px}
+  .ke-paths li h3{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .ke-paths .ke-art svg *{animation:none!important;transition:none!important}
+}
