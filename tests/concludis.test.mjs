@@ -61,7 +61,10 @@ test('Career markup unchanged outside designated filter/list section',()=>{
   const originalPrefix = career.slice(0,career.indexOf('<!-- CONCLUDIS_FILTER_START -->'));
   const originalSuffix = career.slice(career.indexOf('<!-- CONCLUDIS_LIST_END -->')+'<!-- CONCLUDIS_LIST_END -->'.length);
   const rendered = renderCareer([mkJob()],career);
-  assert.ok(rendered.startsWith(originalPrefix));
+  // Einzige gewollte Änderung oberhalb der Liste: die Stellenzahl im Hero.
+  const heroCount = /(<!-- CONCLUDIS_COUNT_START -->)[\s\S]*?(<!-- CONCLUDIS_COUNT_END -->)/;
+  assert.match(rendered, /<!-- CONCLUDIS_COUNT_START -->\s*1\s*<!-- CONCLUDIS_COUNT_END -->/);
+  assert.ok(rendered.replace(heroCount,'$1$2').startsWith(originalPrefix.replace(heroCount,'$1$2')));
   assert.ok(rendered.endsWith(originalSuffix));
   assert.match(rendered, /<b data-kj-count>1<\/b> Stelle/);
   assert.match(rendered, /href="\/karriere\/stellen\/432895\/"/);
@@ -167,4 +170,13 @@ test('Auth diagnostic never outputs user credentials or raw response values',asy
       return true;
     });
   } finally {globalThis.fetch=savedFetch;}
+});
+
+test('HTML-kodierte Concludis-Titel werden nicht doppelt kodiert',()=>{
+  const job = mkJob(); job.title = 'Assistant (m/w/d) Accounting &amp; Operations';
+  const rendered = renderCareer([job],career);
+  assert.match(rendered, /class="kj-title">Assistant \(m\/w\/d\) Accounting &amp; Operations</);
+  assert.doesNotMatch(rendered, /&amp;amp;/);
+  const html = renderDetail(job,template);
+  assert.doesNotMatch(html, /&amp;amp;/);
 });

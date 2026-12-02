@@ -253,7 +253,7 @@ export async function collectJobs(cfg = configuration()) {
     validateJob(detail);
     result.push(detail);
   }
-  return result.sort((a,b) => a.title.localeCompare(b.title, 'de') || Number(a.id) - Number(b.id));
+  return result.sort((a,b) => titleOf(a).localeCompare(titleOf(b), 'de') || Number(a.id) - Number(b.id));
 }
 
 function validateJob(job) {
@@ -279,6 +279,11 @@ function decodeEntities(value) {
     return names[lower] ?? whole;
   });
 }
+// Concludis liefert Textfelder (Titel, Kategorie, Ort) teils bereits HTML-kodiert,
+// z. B. "Accounting &amp; Operations". Vor der Ausgabe einmal dekodieren, sonst
+// entsteht beim Escapen "&amp;amp;" und auf der Seite steht sichtbar "&amp;".
+function cleanText(value) { return decodeEntities(value).replace(/\s+/g,' ').trim(); }
+function titleOf(job) { return cleanText(job.title); }
 function stripDangerousSections(input) {
   return String(input || '').replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|iframe|object|svg|form|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
 }
@@ -313,7 +318,7 @@ function safeApplyUrl(value) {
 }
 function locationsOf(job) {
   const array = (job.locations || []).filter(l => l?.active !== false && l?.city).map(l => ({
-    city: String(l.city).trim(), zip: String(l.postal_code || '').trim(), country: l.country_code || 'DE',
+    city: cleanText(l.city), zip: String(l.postal_code || '').trim(), country: l.country_code || 'DE',
   }));
   if (!array.length) {
     // Teaser is a fallback only for missing/empty locations, not another source of truth.
@@ -322,7 +327,7 @@ function locationsOf(job) {
   return array.filter((l, i, a) => a.findIndex(x => x.city === l.city) === i);
 }
 function citiesOf(job) { return locationsOf(job).map(l=>l.city); }
-function fieldOf(job) { return job.category?.name || job.jobgroup1?.[0]?.name || 'Weitere Bereiche'; }
+function fieldOf(job) { return cleanText(job.category?.name || job.jobgroup1?.[0]?.name) || 'Weitere Bereiche'; }
 function groupOf(job) { return job.jobgroup1?.map(g=>g.name).join(' / ') || 'Immobilienwirtschaft'; }
 function scheduleOf(job) { return job.schedule?.name || 'Nach Vereinbarung'; }
 function startOf(job) {
@@ -371,7 +376,7 @@ function fact(label, value) { return `<div><dt>${label}</dt><dd>${escapeHtml(val
 export function renderMain(job) {
   validateJob(job);
   const place = citiesOf(job).join(', ') || 'Deutschland';
-  const title = escapeHtml(job.title);
+  const title = escapeHtml(titleOf(job));
   const apply = safeApplyUrl(job.apply_url);
   const detail = ['company_description','ptask','pquali','pfeature','pclosing'].map(type => markHtmlBlock(job,type)).join('\n');
   const applyHero = linkButton('Jetzt bewerben', apply, 'btn btn-white');
@@ -411,8 +416,8 @@ function schemaFor(job) {
   const desc = (job.jobad.containers || []).filter(c => ['company_description','ptask','pquali','pfeature','pclosing'].includes(c.type)).map(c => plainText(c.contenthtml)).join('\n\n');
   const validThrough = /^\d{4}-\d{2}-\d{2}$/.test(job.public_end_date || '') ? `${job.public_end_date}T23:59:59${berlinOffsetFor(job.public_end_date)}` : undefined;
   return {'@context':'https://schema.org','@graph':[
-    {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Karriere',item:`${SITE_ORIGIN}/karriere/`},{'@type':'ListItem',position:2,name:job.title,item:url}]},
-    {'@type':'JobPosting',title:job.title,description:desc,identifier:{'@type':'PropertyValue',name:'Concludis',value:String(job.id)},datePosted:job.public_start_date || job.created_at?.slice(0,10),
+    {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Karriere',item:`${SITE_ORIGIN}/karriere/`},{'@type':'ListItem',position:2,name:titleOf(job),item:url}]},
+    {'@type':'JobPosting',title:titleOf(job),description:desc,identifier:{'@type':'PropertyValue',name:'Concludis',value:String(job.id)},datePosted:job.public_start_date || job.created_at?.slice(0,10),
       ...(validThrough?{validThrough}:{}),hiringOrganization:{'@type':'Organization',name:job.primary_company.name, sameAs:SITE_ORIGIN, logo:`${SITE_ORIGIN}/assets/brand/ic-immobilien-gruppe.svg`},
       ...(locations.length?{jobLocation: locations.length===1 ? locations[0] : locations}:{}),...(employmentTypes.length ? {employmentType: employmentTypes} : {}),url}
   ]};
@@ -426,8 +431,8 @@ function replaceOnce(content, regex, replacement, description) {
 export function renderDetail(job, template) {
   const url = `${SITE_ORIGIN}/karriere/stellen/${Number(job.id)}/`;
   const place = citiesOf(job).join(', ') || 'Deutschland';
-  const title = `${job.title} | Karriere bei IC Immobilien`;
-  const description = `${job.title} bei der IC Immobilien Gruppe in ${place}. Informationen zu Aufgaben, Anforderungen und Bewerbung.`.slice(0,180);
+  const title = `${titleOf(job)} | Karriere bei IC Immobilien`;
+  const description = `${titleOf(job)} bei der IC Immobilien Gruppe in ${place}. Informationen zu Aufgaben, Anforderungen und Bewerbung.`.slice(0,180);
   let html = template;
   html = replaceOnce(html, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`, 'title');
   html = replaceOnce(html, /<meta content="[^"]*" name="description">/, `<meta content="${escapeHtml(description)}" name="description">`, 'description');
@@ -466,7 +471,7 @@ export function renderList(jobs) {
     return `<li class="kj-item" data-orte="${escapeHtml(citiesOf(job).join('|'))}" data-feld="${escapeHtml(fieldOf(job))}">
 <a class="kj-row" href="/karriere/stellen/${Number(job.id)}/">
 <span class="kj-no" aria-hidden="true">${String(i+1).padStart(2,'0')}</span>
-<span class="kj-main"><span class="kj-feld">${escapeHtml(fieldOf(job))}</span><span class="kj-title">${escapeHtml(job.title)}</span><span class="kj-teaser">${escapeHtml(teaserOf(job))}</span></span>
+<span class="kj-main"><span class="kj-feld">${escapeHtml(fieldOf(job))}</span><span class="kj-title">${escapeHtml(titleOf(job))}</span><span class="kj-teaser">${escapeHtml(teaserOf(job))}</span></span>
 <span class="kj-meta"><span>${cityIconSvg()}${escapeHtml(place)}</span><span>${clockIconSvg()}${escapeHtml(scheduleOf(job))}</span><span>${calendarIconSvg()}Beginn: ${escapeHtml(startOf(job))}</span></span>
 <span class="kj-go" aria-hidden="true">→</span></a></li>`;
   }).join('\n');
@@ -479,6 +484,8 @@ function markerReplace(source, start, end, insert) {
 }
 export function renderCareer(jobs, template) {
   let html = markerReplace(template,'<!-- CONCLUDIS_FILTER_START -->','<!-- CONCLUDIS_FILTER_END -->',renderFilters(jobs));
+  // Anzahl im Hero-Bereich („Offene Stellen“) – nur wenn die Markierung vorhanden ist.
+  if (html.includes('<!-- CONCLUDIS_COUNT_START -->')) html = markerReplace(html,'<!-- CONCLUDIS_COUNT_START -->','<!-- CONCLUDIS_COUNT_END -->',String(jobs.length));
   return markerReplace(html,'<!-- CONCLUDIS_LIST_START -->','<!-- CONCLUDIS_LIST_END -->',renderList(jobs));
 }
 export function renderSitemap(jobs, template) {

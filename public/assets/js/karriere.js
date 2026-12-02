@@ -200,3 +200,15 @@
     }
   });
 })();
+
+// Karriere – Hero „Offene Stellen“: Zahl immer aus der tatsächlich veröffentlichten Stellenliste lesen.
+// Der Concludis-Sync schreibt die Zahl bereits ins HTML; dies ist die Absicherung, falls die Seite
+// einmal ohne neuen Sync ausgeliefert wird.
+(function () {
+  'use strict';
+  var target = document.querySelector('[data-kj-hero-count]');
+  var list = document.querySelector('[data-kj-list]');
+  if (!target || !list) return;
+  var amount = list.querySelectorAll('.kj-item').length;
+  if (amount > 0) target.textContent = String(amount);
+})();
