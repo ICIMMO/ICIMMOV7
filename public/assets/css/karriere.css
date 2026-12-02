@@ -649,3 +649,66 @@ html.ke-lock{overflow:hidden}
   .ke-modal[open],.ke-modal[open]::backdrop,.ke-modal.is-closing,.ke-modal.is-closing::backdrop{animation:none}
   .ke-modal-media img{transform:none;transition:none}
 }
+
+/* =====================================================================
+   Update 12/2026 – Offene Stellen als Kartenraster (Variante B)
+   Reine CSS-Umgestaltung: das Markup aus scripts/concludis-lib.mjs
+   (renderList) bleibt unverändert, der tägliche Sync funktioniert weiter.
+   ===================================================================== */
+.kr-jobs{background:var(--cloud)}
+.kr-jobs .kj-filter{border-color:#d5dde5}
+.kr-jobs .kj-chip{background:#fff}
+.kr-jobs .kj-chip[aria-pressed="true"]{background:var(--ic)}
+
+.kr-jobs .kj-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.kr-jobs .kj-item{display:flex;min-width:0}
+.kr-jobs .kj-row{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;padding:0;background:#fff;border:1px solid #d5dde5;border-radius:22px;overflow:hidden;
+  box-shadow:0 20px 44px -30px rgba(4,47,102,.45);transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s var(--ease)}
+.kr-jobs .kj-row::before{display:none}
+.kr-jobs .kj-row:hover{padding:0;background:#fff;border-color:#b9cbe0;transform:translateY(-6px);box-shadow:0 34px 60px -30px rgba(4,47,102,.55)}
+.kr-jobs .kj-row:focus-visible{outline:3px solid var(--ic);outline-offset:4px}
+
+/* Kopf: Nummer + Badge */
+.kr-jobs .kj-no{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:linear-gradient(135deg,#06489A 0%,#0a58b5 100%);color:#cfe0f3;font:500 12px var(--mono);letter-spacing:.14em}
+.kr-jobs .kj-no::after{content:"Jetzt bewerben";padding:6px 11px;border-radius:999px;background:#F2B544;color:#053B7F;font:700 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+
+/* Inhalt */
+.kr-jobs .kj-main{gap:8px;padding:24px 24px 0}
+.kr-jobs .kj-title{font-size:clamp(23px,2vw,27px);line-height:1.18;hyphens:auto;-webkit-hyphens:auto}
+.kr-jobs .kj-teaser{display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px}
+.kr-jobs .kj-meta{flex-direction:column;gap:10px;margin:auto 24px 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
+.kr-jobs .kj-main{margin-bottom:20px}
+
+/* Button unten */
+.kr-jobs .kj-go{display:flex;align-items:center;justify-content:center;gap:10px;width:auto;height:auto;margin:22px 24px 24px;padding:15px 18px;border:0;border-radius:12px;background:var(--ic);color:#fff;font-size:0;transition:background .3s}
+.kr-jobs .kj-go::before{content:"Stelle ansehen";font:600 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.kr-jobs .kj-go::after{content:"→";font-size:16px;line-height:1;transition:transform .35s var(--ease)}
+.kr-jobs .kj-row:hover .kj-go{background:#053B7F;transform:none}
+.kr-jobs .kj-row:hover .kj-go::after{transform:translateX(4px)}
+
+/* Initiativ-Box passend zu den Karten */
+.kr-jobs .kj-initiativ{background:#fff;border:1px solid #d5dde5;border-left:4px solid var(--ic);border-radius:22px}
+.kr-jobs .kj-empty{background:#fff;border-radius:16px}
+
+@media(max-width:1100px){
+  .kr-jobs .kj-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  /* Basis-Regeln der alten Listenzeile neutralisieren */
+  .kr-jobs .kj-row{display:flex;padding:0}
+  .kr-jobs .kj-no{display:flex}
+  .kr-jobs .kj-meta{grid-column:auto;flex-direction:column;flex-wrap:nowrap}
+  .kr-jobs .kj-go{grid-column:auto;grid-row:auto}
+}
+@media(max-width:700px){
+  .kr-jobs .kj-list{grid-template-columns:1fr;gap:14px;margin-top:24px}
+  .kr-jobs .kj-row,.kr-jobs .kj-row:hover{padding:0}
+  .kr-jobs .kj-main{padding:20px 20px 0}
+  .kr-jobs .kj-meta{margin:0 20px}
+  .kr-jobs .kj-go{margin:20px}
+  .kr-jobs .kj-initiativ{border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .kr-jobs .kj-row,.kr-jobs .kj-go,.kr-jobs .kj-go::after{transition:none}
+  .kr-jobs .kj-row:hover{transform:none}
+}
