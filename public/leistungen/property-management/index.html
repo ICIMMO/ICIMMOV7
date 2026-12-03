@@ -191,6 +191,52 @@
 <!-- Relaunch V7: Bewegungsschicht -->
 <script>(function(d){d.className+=" v7-js";try{if(location.pathname==="/"&&!sessionStorage.getItem("v7-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" v7-intro"}catch(e){}})(document.documentElement)</script>
 <link rel="stylesheet" href="/assets/css/relaunch-v7-motion.css?v=20261112-1">
+<style id="ic-pm-geschaeftsfuehrung">
+/* Property Management: Geschäftsführung als 4er-Team wie auf „Über uns“, mit persönlicher Mail und Mobilnummer */
+#leitung-property-management.team{position:relative;background:var(--cloud);overflow:hidden;padding:clamp(80px,9vw,128px) 0}
+#leitung-property-management .grid-overlay{opacity:.5}
+#leitung-property-management .wrap{position:relative;z-index:1}
+#leitung-property-management .team-intro{max-width:760px;margin:0 auto 56px;text-align:center}
+#leitung-property-management .team-intro .eyebrow{justify-content:center}
+#leitung-property-management .team-intro .section-title{margin:18px auto 20px;font-size:clamp(32px,3.8vw,52px);line-height:1.12;max-width:20ch}
+#leitung-property-management .team-intro p{font-size:16.5px;line-height:1.8;color:var(--steel);margin:0 auto;max-width:60ch}
+#leitung-property-management .team-group-label{display:flex;align-items:center;gap:20px;margin:0 0 28px;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ic)}
+#leitung-property-management .team-group-label::before,#leitung-property-management .team-group-label::after{content:"";flex:1;height:1px;background:#c6d1dc}
+#leitung-property-management .team-row{display:grid;gap:28px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#leitung-property-management .person{min-width:0;display:flex}
+#leitung-property-management .person-card{flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #d5dde5;padding:12px;box-shadow:0 18px 44px rgba(4,47,102,.08);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+#leitung-property-management .person:hover .person-card{transform:translateY(-4px);box-shadow:0 26px 54px rgba(4,47,102,.13)}
+#leitung-property-management .person-photo{position:relative;margin:0;aspect-ratio:4/5;min-width:0;overflow:hidden;background:linear-gradient(160deg,#e3e9ef,#cfd8e1)}
+#leitung-property-management .person-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;filter:saturate(.92)}
+#leitung-property-management .person-photo::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(4,47,102,.08);pointer-events:none}
+#leitung-property-management .person-text{padding:20px 10px 10px;display:flex;flex-direction:column;flex:1}
+#leitung-property-management .person h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(22px,1.9vw,26px);line-height:1.18;color:var(--ink);letter-spacing:-.01em}
+#leitung-property-management .person-role{margin:6px 0 14px;font-size:13.5px;font-weight:600;color:var(--ic)}
+#leitung-property-management .person-bio{margin:0 0 20px;font-size:14px;line-height:1.7;color:var(--steel)}
+#leitung-property-management .person-contact{margin-top:auto;border-top:1px solid #dbe3ea;display:grid}
+#leitung-property-management .person-contact a{display:flex;flex-direction:column;gap:3px;padding:11px 0;border-bottom:1px solid #dbe3ea;text-decoration:none;color:var(--ink);transition:color .25s}
+#leitung-property-management .person-contact a:first-child strong{min-height:2.8em}
+#leitung-property-management .person-contact .mail-local{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit;white-space:nowrap}
+#leitung-property-management .person-contact a:last-child{border-bottom:0;padding-bottom:2px}
+#leitung-property-management .person-contact span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel)}
+#leitung-property-management .person-contact strong{font-size:13.5px;font-weight:500;overflow-wrap:anywhere;line-height:1.4}
+#leitung-property-management .person-contact a:hover strong,#leitung-property-management .person-contact a:focus-visible strong{color:var(--ic)}
+@media(max-width:1100px){#leitung-property-management .team-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  #leitung-property-management .team-intro{text-align:left;margin-bottom:40px}
+  #leitung-property-management .team-intro .eyebrow{justify-content:flex-start}
+  #leitung-property-management .team-intro .section-title{margin-left:0}
+  #leitung-property-management .team-row{gap:16px;grid-template-columns:1fr}
+  #leitung-property-management .person-card{flex-direction:row;gap:14px;padding:10px}
+  #leitung-property-management .person-photo{flex:0 0 34%;aspect-ratio:auto;min-height:100%}
+  #leitung-property-management .person-text{padding:6px 4px 4px 0}
+  #leitung-property-management .person h3{font-size:20px}
+  #leitung-property-management .person-role{font-size:12.5px;margin-bottom:10px}
+  #leitung-property-management .person-bio{font-size:13px;margin-bottom:12px}
+  #leitung-property-management .person-contact a:first-child strong{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){#leitung-property-management .person-card{transition:none}#leitung-property-management .person:hover .person-card{transform:none}}
+</style>
 </head>
 <body class="route-service">
 <!-- ============ HEADER ============ -->
@@ -365,25 +411,74 @@
 </div>
 </section>
 
-<section class="ic-leadership ic-leadership--property-management" id="leitung-property-management" aria-labelledby="leitung-title-property-management">
-  <div class="wrap ic-leader-grid">
-    <div class="ic-leader-visual reveal">
-      <div class="ic-portrait-frame"><img src="/assets/img/geschaeftsfuehrung/sabine-giesen-kirchhofer.webp" alt="Sabine Giesen-Kirchhofer" loading="lazy" decoding="async"></div>
-      <div class="ic-photo-caption"><span>Geschäftsführung</span><strong>Sabine <span class="ic-nowrap">Giesen-Kirchhofer</span></strong></div>
-    </div>
-    <div class="ic-leader-details reveal" data-d="1">
-      <span class="ic-leader-eyebrow">Property Management Leitung</span>
-      <h2 class="ic-leader-title" id="leitung-title-property-management">Sabine <span class="ic-nowrap">Giesen-Kirchhofer</span></h2>
-      <p class="ic-leader-description">Sabine Giesen-Kirchhofer verantwortet seit April 2019 als Geschäftsführerin das Property Management der IC Immobilien Gruppe. Seit ihrem Einstieg 2016 war sie unter anderem für das kaufmännische Property Management in München zuständig. Ihre Erfahrung umfasst die Beratung institutioneller Immobilienkunden sowie die operative Betreuung gewerblicher Immobilien.</p>
-      <p class="ic-leader-role">Geschäftsführerin Property Management</p>
-      <div class="ic-leader-facts"><div><span>Seit 2016</span><strong>Bei der IC Immobilien Gruppe</strong></div><div><span>Seit 2019</span><strong>Geschäftsführerin</strong></div><div><span>Fokus</span><strong>Kaufmännisches Property Management</strong></div></div>
-      <div class="ic-leader-contact">
-        <a href="mailto:Sabine.Giesen-Kirchhofer@ic-group.de"><span>E-Mail</span><strong>Sabine.Giesen-Kirchhofer@ic-group.de</strong></a>
-        <a href="tel:+4915115163103"><span>Telefon</span><strong>+49 151 15163103</strong></a>
-      </div>
-    </div>
-  </div>
-  
+<section class="team pm-team" id="leitung-property-management" aria-labelledby="leitung-title-property-management">
+<div aria-hidden="true" class="grid-overlay"></div>
+<div class="wrap">
+<div class="team-intro reveal">
+<span class="eyebrow">Geschäftsführung</span>
+<h2 class="section-title" id="leitung-title-property-management">Ihre Ansprechpartner im Property Management.</h2>
+<p>Vier Geschäftsführer verantworten gemeinsam das Property Management der IC Immobilien Gruppe – mit klaren Schwerpunkten von der technischen und kaufmännischen Bewirtschaftung bis zu Datenmanagement und Transformation. Sprechen Sie uns direkt an.</p>
+</div>
+<h3 class="team-group-label"><span>Property Management</span></h3>
+<div class="team-row">
+<article class="person reveal">
+<div class="person-card">
+<figure class="person-photo"><img alt="Michael Greis" decoding="async" loading="lazy" src="/assets/img/geschaeftsfuehrung/michael-greis.webp"></figure>
+<div class="person-text">
+<h3>Michael Greis</h3>
+<p class="person-role">Geschäftsführer Property Management</p>
+<p class="person-bio">Michael Greis ist seit April 2019 Geschäftsführer im Property Management. Sein Schwerpunkt liegt auf technischem Property Management, Standortsteuerung und operativer Umsetzung.</p>
+<div class="person-contact">
+<a href="mailto:Michael.Greis@ic-group.de?subject=Anfrage%20Property%20Management"><span>E-Mail</span><strong><span class="mail-local">Michael.Greis</span><wbr><span class="mail-local">@ic-group.de</span></strong></a>
+<a href="tel:+4915116757442"><span>Mobil</span><strong>+49 151 16757442</strong></a>
+</div>
+</div>
+</div>
+</article>
+<article class="person reveal" data-d="1">
+<div class="person-card">
+<figure class="person-photo"><img alt="Sabine Giesen-Kirchhofer" decoding="async" loading="lazy" src="/assets/img/geschaeftsfuehrung/sabine-giesen-kirchhofer.webp"></figure>
+<div class="person-text">
+<h3>Sabine Giesen-Kirchhofer</h3>
+<p class="person-role">Geschäftsführerin Property Management</p>
+<p class="person-bio">Sabine Giesen-Kirchhofer ist seit April 2019 Geschäftsführerin im Property Management. Sie bringt langjährige Erfahrung aus kaufmännischem Property Management, Asset Services und Einzelhandelsimmobilien ein.</p>
+<div class="person-contact">
+<a href="mailto:Sabine.Giesen-Kirchhofer@ic-group.de?subject=Anfrage%20Property%20Management"><span>E-Mail</span><strong><span class="mail-local">Sabine.Giesen-Kirchhofer</span><wbr><span class="mail-local">@ic-group.de</span></strong></a>
+<a href="tel:+4915115163103"><span>Mobil</span><strong>+49 151 15163103</strong></a>
+</div>
+</div>
+</div>
+</article>
+<article class="person reveal" data-d="2">
+<div class="person-card">
+<figure class="person-photo"><img alt="Jörg Müller" decoding="async" loading="lazy" src="/assets/img/geschaeftsfuehrung/joerg-mueller.webp"></figure>
+<div class="person-text">
+<h3>Jörg Müller</h3>
+<p class="person-role">Geschäftsführer Property Management</p>
+<p class="person-bio">Jörg Müller ist seit Dezember 2024 Geschäftsführer im Property Management und seit April 2024 Leiter Transformation. Sein Schwerpunkt liegt auf Zukunftsstrategie, Transformation und Portfolio-Management.</p>
+<div class="person-contact">
+<a href="mailto:Joerg.F.Mueller@ic-group.de?subject=Anfrage%20Property%20Management"><span>E-Mail</span><strong><span class="mail-local">Joerg.F.Mueller</span><wbr><span class="mail-local">@ic-group.de</span></strong></a>
+<a href="tel:+491722715173"><span>Mobil</span><strong>+49 172 2715173</strong></a>
+</div>
+</div>
+</div>
+</article>
+<article class="person reveal" data-d="3">
+<div class="person-card">
+<figure class="person-photo"><img alt="Karsten Körper-Fitzgerald" decoding="async" loading="lazy" src="/assets/img/geschaeftsfuehrung/karsten-koerper-fitzgerald.webp"></figure>
+<div class="person-text">
+<h3>Karsten Körper-Fitzgerald</h3>
+<p class="person-role">Geschäftsführer Property Management</p>
+<p class="person-bio">Karsten Körper-Fitzgerald ist seit April 2019 Geschäftsführer im Property Management. Sein Schwerpunkt liegt auf Kundenbuchhaltung, Datenmanagement, Controlling, Reporting und regulierten Mandaten.</p>
+<div class="person-contact">
+<a href="mailto:Karsten.Koerper-Fitzgerald@ic-group.de?subject=Anfrage%20Property%20Management"><span>E-Mail</span><strong><span class="mail-local">Karsten.Koerper-Fitzgerald</span><wbr><span class="mail-local">@ic-group.de</span></strong></a>
+<a href="tel:+491726211422"><span>Mobil</span><strong>+49 172 6211422</strong></a>
+</div>
+</div>
+</div>
+</article>
+</div>
+</div>
 </section>
 <section class="ic-investment-cta" id="service-kontakt" aria-label="Kontakt property management">
   <div class="ic-cta-media" aria-hidden="true"><img src="/assets/img/investment/reference-01.webp" alt="" loading="lazy" decoding="async" width="2000" height="1333" onerror="this.remove()"></div>
